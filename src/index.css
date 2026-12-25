@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #0A0B0A;
+  --color-obsidian-soft: #121412;
+  --color-obsidian-elevated: #171A17;
+  --color-lime-pulse: #A3F730;
+  --color-lime-bright: #B4FF4D;
+  --color-lime-soft: #ECFBD4;
+  --color-lime-deep: #254A05;
+  --color-canvas: #F6F7F4;
+  --color-surface: #FFFFFF;
+  --color-ink: #101210;
+  --color-ink-secondary: #4D534B;
+  --color-ink-muted: #6C736A;
+  --color-line: #E2E5DD;
+  --color-line-strong: #CDD2C7;
+  --color-whatsapp: #1A8F4D;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Signature architectural grid background inspired by modern precision design */
+.bg-hero-grid {
+  background-color: #080A08;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.048) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-subtle-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(16, 18, 16, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 18, 16, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.hero-radial-glow {
+  background: radial-gradient(
+    ellipse 58% 48% at 50% 42%,
+    rgba(163, 247, 48, 0.14) 0%,
+    rgba(124, 196, 28, 0.05) 45%,
+    transparent 74%
+  );
+}
+
+/* Crisp focus rings for accessibility */
+:focus-visible {
+  outline: 2px solid #75C412;
+  outline-offset: 2px;
+}
+
+/* Subtle entrance transition */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
