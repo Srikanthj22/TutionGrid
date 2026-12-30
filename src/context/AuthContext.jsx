@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (credentials) => {
-    const signedIn = await authService.loginTutor(credentials);
+    const signedIn = await authService.login(credentials);
     setUser(signedIn);
     return signedIn;
   }, []);

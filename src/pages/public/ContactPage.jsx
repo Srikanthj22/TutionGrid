@@ -11,11 +11,11 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { siteConfig } from '../config/siteConfig';
-import { buildWhatsAppUrl } from '../utils/links';
-import { validateContactForm } from '../utils/validators';
-import { apiRequest } from '../services/api';
-import { Button } from '../components/ui/Button';
+import { siteConfig } from '../../config/siteConfig';
+import { buildWhatsAppUrl } from '../../utils/links';
+import { validateContactForm } from '../../utils/validators';
+import { apiRequest } from '../../services/api';
+import { Button } from '../../components/ui/Button';
 
 const SOCIALS = [
   { label: 'Instagram', href: siteConfig.social.instagram, icon: Instagram },
@@ -250,7 +250,7 @@ export function ContactPage() {
                 )}
               </ul>
 
-              {whatsappUrl ? (
+              {whatsappUrl && (
                 <Button
                   href={whatsappUrl}
                   external
@@ -261,11 +261,6 @@ export function ContactPage() {
                 >
                   Contact Tuition Coordinator
                 </Button>
-              ) : (
-                <p className="mt-6 rounded-lg border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-[12px] text-white/60">
-                  Set <code className="font-mono text-[#A3F730]">VITE_WHATSAPP_COORDINATOR</code> in{' '}
-                  <code className="font-mono text-white">.env</code> to enable direct WhatsApp chat.
-                </p>
               )}
             </div>
 

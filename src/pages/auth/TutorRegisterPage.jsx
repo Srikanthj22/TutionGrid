@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { CLASS_MULTI_SELECT } from '../data/filterOptions';
-import { validateTutorRegistration } from '../utils/validators';
-import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui/Button';
+import { validateTutorRegistration } from '../../utils/validators';
+import { useAuth } from '../../context/AuthContext';
+import { Button } from '../../components/ui/Button';
 
 const QUALIFICATIONS = [
   'B.Tech / B.E.',
@@ -33,26 +32,22 @@ const INITIAL_FORM = {
   fullName: '',
   email: '',
   password: '',
-  mobile: '',
-  whatsapp: '',
   city: '',
   qualification: '',
   subjects: '',
-  classes: [],
   experience: '',
   teachingMode: 'Both',
-  expectedFee: '',
+  availability: '',
   bio: '',
 };
 
 export function TutorRegisterPage() {
   const [form, setForm] = useState(INITIAL_FORM);
-  const [sameAsMobile, setSameAsMobile] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [successTutor, setSuccessTutor] = useState(null);
+  const [successUser, setSuccessUser] = useState(null);
 
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -60,37 +55,9 @@ export function TutorRegisterPage() {
   const returnTo = searchParams.get('returnTo');
 
   const updateField = (name, value) => {
-    setForm((prev) => {
-      const next = { ...prev, [name]: value };
-      if (name === 'mobile' && sameAsMobile) {
-        next.whatsapp = value;
-      }
-      return next;
-    });
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
     if (submitError) setSubmitError('');
-  };
-
-  const toggleSameAsMobile = (checked) => {
-    setSameAsMobile(checked);
-    if (checked) {
-      updateField('whatsapp', form.mobile);
-    }
-  };
-
-  const toggleClass = (cls) => {
-    setForm((prev) => {
-      const exists = prev.classes.includes(cls);
-      const nextClasses = exists
-        ? prev.classes.filter((c) => c !== cls)
-        : [...prev.classes, cls];
-      return { ...prev, classes: nextClasses };
-    });
-    if (errors.classes) {
-      setErrors((prev) => ({ ...prev, classes: undefined }));
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -99,16 +66,13 @@ export function TutorRegisterPage() {
     const validationErrors = validateTutorRegistration(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      const firstKey = Object.keys(validationErrors)[0];
-      const el = document.querySelector(`[name="${firstKey}"]`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
     setSubmitting(true);
     try {
-      const tutor = await register(form);
-      setSuccessTutor(tutor);
+      const user = await register(form);
+      setSuccessUser(user);
       setForm(INITIAL_FORM);
       setErrors({});
     } catch (err) {
@@ -131,25 +95,24 @@ export function TutorRegisterPage() {
               Create your tutor profile
             </h1>
             <p className="mt-3.5 text-[15px] leading-relaxed text-white/70 sm:text-base">
-              Share your academic background, preferred teaching mode, and subjects to access
-              protected tuition details.
+              Register as a Tutor to browse active tuition listings and submit applications directly.
             </p>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-4xl px-5 py-10 sm:px-8 lg:py-14">
-        {successTutor ? (
+        {successUser ? (
           <div className="rounded-2xl border border-[#CBEB9B] bg-white p-8 sm:p-10">
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#A3F730] text-[#0B0D0A]">
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-5 font-display text-2xl font-bold text-[#101210] sm:text-3xl">
-              Welcome to LearnGrid{successTutor?.fullName ? `, ${successTutor.fullName}` : ''}!
+              Welcome{successUser?.name ? `, ${successUser.name}` : ''}!
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#4D534B]">
-              Your tutor account has been created. You can now access full tuition details and
-              coordinator contact links.
+              Your tutor account and profile are saved in MongoDB. Your profile is pending admin
+              verification, and you can already browse active tuitions and apply.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button
@@ -158,7 +121,7 @@ export function TutorRegisterPage() {
                 size="lg"
                 showArrow
               >
-                {returnTo ? 'Return to Tuition' : 'Find Tuitions'}
+                Find Tuitions
               </Button>
             </div>
           </div>
@@ -171,7 +134,7 @@ export function TutorRegisterPage() {
             <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEFE8] pb-5">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[#101210]">
-                  Application Form
+                  Tutor Account &amp; Profile
                 </h2>
                 <p className="mt-1 text-[13px] text-[#6C736A]">
                   Fields marked with <span className="font-semibold text-[#C23426]">*</span> are required.
@@ -197,7 +160,7 @@ export function TutorRegisterPage() {
 
             <fieldset>
               <legend className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#5B8E10]">
-                01 • Personal &amp; Contact Information
+                01 • Account Credentials
               </legend>
               <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Field label="Full Name" name="fullName" required error={errors.fullName}>
@@ -243,56 +206,22 @@ export function TutorRegisterPage() {
                   </div>
                 </Field>
 
-                <Field label="City and Location" name="city" required error={errors.city}>
+                <Field label="City / Location" name="city" required error={errors.city}>
                   <input
                     type="text"
                     name="city"
                     value={form.city}
                     onChange={(e) => updateField('city', e.target.value)}
-                    placeholder="Locality, City"
+                    placeholder="e.g. Jubilee Hills, Hyderabad"
                     className={inputClass(errors.city)}
                   />
                 </Field>
-
-                <Field label="Mobile Number" name="mobile" required error={errors.mobile}>
-                  <input
-                    type="tel"
-                    name="mobile"
-                    value={form.mobile}
-                    onChange={(e) => updateField('mobile', e.target.value)}
-                    placeholder="10-digit mobile number"
-                    className={inputClass(errors.mobile)}
-                  />
-                </Field>
-
-                <div>
-                  <Field label="WhatsApp Number" name="whatsapp" required error={errors.whatsapp}>
-                    <input
-                      type="tel"
-                      name="whatsapp"
-                      value={form.whatsapp}
-                      onChange={(e) => updateField('whatsapp', e.target.value)}
-                      placeholder="10-digit WhatsApp number"
-                      disabled={sameAsMobile}
-                      className={`${inputClass(errors.whatsapp)} disabled:bg-[#F1F3EE] disabled:text-[#6C736A]`}
-                    />
-                  </Field>
-                  <label className="mt-2 inline-flex items-center gap-2 text-[12.5px] text-[#4D534B] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={sameAsMobile}
-                      onChange={(e) => toggleSameAsMobile(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-[#CDD2C7] accent-[#101210]"
-                    />
-                    <span>Same as mobile number</span>
-                  </label>
-                </div>
               </div>
             </fieldset>
 
             <fieldset className="mt-10 border-t border-[#ECEFE8] pt-8">
               <legend className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#5B8E10]">
-                02 • Qualification &amp; Teaching Scope
+                02 • Teaching Profile
               </legend>
 
               <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -329,7 +258,7 @@ export function TutorRegisterPage() {
                 </Field>
 
                 <div className="sm:col-span-2">
-                  <Field label="Subjects You Can Teach" name="subjects" required error={errors.subjects}>
+                  <Field label="Subjects (comma separated)" name="subjects" required error={errors.subjects}>
                     <input
                       type="text"
                       name="subjects"
@@ -341,40 +270,11 @@ export function TutorRegisterPage() {
                   </Field>
                 </div>
 
-                <div className="sm:col-span-2" data-name="classes">
-                  <span className="mb-2 block text-[13px] font-medium text-[#1F231E]">
-                    Classes You Can Teach <span className="text-[#C23426]">*</span>
-                  </span>
-                  <div className="flex flex-wrap gap-2" role="group" aria-label="Classes you can teach">
-                    {CLASS_MULTI_SELECT.map((cls) => {
-                      const selected = form.classes.includes(cls);
-                      return (
-                        <button
-                          key={cls}
-                          type="button"
-                          onClick={() => toggleClass(cls)}
-                          aria-pressed={selected}
-                          className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-all cursor-pointer ${
-                            selected
-                              ? 'border-[#101210] bg-[#101210] text-[#A3F730]'
-                              : 'border-[#D4D8CE] bg-[#F9FAF7] text-[#3F463D] hover:border-[#101210]'
-                          }`}
-                        >
-                          {cls}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.classes && (
-                    <p className="mt-1.5 text-[12.5px] text-[#B42318]">{errors.classes}</p>
-                  )}
-                </div>
-
                 <div>
                   <span className="mb-2 block text-[13px] font-medium text-[#1F231E]">
                     Preferred Teaching Mode <span className="text-[#C23426]">*</span>
                   </span>
-                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Preferred teaching mode">
+                  <div className="grid grid-cols-3 gap-2" role="radiogroup">
                     {TEACHING_MODES.map((m) => {
                       const selected = form.teachingMode === m;
                       return (
@@ -395,30 +295,27 @@ export function TutorRegisterPage() {
                       );
                     })}
                   </div>
-                  {errors.teachingMode && (
-                    <p className="mt-1.5 text-[12.5px] text-[#B42318]">{errors.teachingMode}</p>
-                  )}
                 </div>
 
-                <Field label="Expected Fee" name="expectedFee" required error={errors.expectedFee}>
+                <Field label="Availability (optional)" name="availability" error={errors.availability}>
                   <input
                     type="text"
-                    name="expectedFee"
-                    value={form.expectedFee}
-                    onChange={(e) => updateField('expectedFee', e.target.value)}
-                    placeholder="Hourly or monthly range"
-                    className={inputClass(errors.expectedFee)}
+                    name="availability"
+                    value={form.availability}
+                    onChange={(e) => updateField('availability', e.target.value)}
+                    placeholder="e.g. Weekdays 5 PM – 8 PM"
+                    className={inputClass(errors.availability)}
                   />
                 </Field>
 
                 <div className="sm:col-span-2">
-                  <Field label="Short Introduction About Yourself" name="bio" required error={errors.bio}>
+                  <Field label="Short Bio (optional)" name="bio" error={errors.bio}>
                     <textarea
                       name="bio"
-                      rows={4}
+                      rows={3}
                       value={form.bio}
                       onChange={(e) => updateField('bio', e.target.value)}
-                      placeholder="Briefly share your teaching approach, syllabus familiarity, and strengths..."
+                      placeholder="Briefly describe your teaching approach and syllabus strengths..."
                       className={`${inputClass(errors.bio)} h-auto py-3 resize-y`}
                     />
                   </Field>
@@ -428,7 +325,7 @@ export function TutorRegisterPage() {
 
             <div className="mt-8 flex justify-end border-t border-[#ECEFE8] pt-6">
               <Button type="submit" variant="primary" size="lg" showArrow disabled={submitting}>
-                {submitting ? 'Submitting...' : 'Submit Registration'}
+                {submitting ? 'Creating Account...' : 'Create Tutor Account'}
               </Button>
             </div>
           </form>

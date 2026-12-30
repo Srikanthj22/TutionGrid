@@ -1,8 +1,8 @@
 import { Layers, ShieldCheck } from 'lucide-react';
-import { PLATFORM_VALUES } from '../data/siteContent';
-import { SectionHeading } from '../components/ui/SectionHeading';
-import studyDeskImg from '../assets/study-desk.jpg';
-import mentorshipImg from '../assets/mentorship.jpg';
+import { PLATFORM_VALUES } from '../../data/siteContent';
+import { SectionHeading } from '../../components/ui/SectionHeading';
+import studyDeskImg from '../../assets/study-desk.jpg';
+import mentorshipImg from '../../assets/mentorship.jpg';
 
 export function AboutPage() {
   return (

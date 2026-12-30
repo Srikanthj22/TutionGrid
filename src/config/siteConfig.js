@@ -8,10 +8,17 @@ export const siteConfig = {
   tagline: 'Find the Right Tuition. Build Your Teaching Journey.',
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || '',
 
+  /**
+   * Temporary preview flag allowing unauthenticated browsing of /admin and /tutor
+   * dashboards while building the NestJS + MongoDB backend.
+   * Set to `false` (or configure VITE_ALLOW_DASHBOARD_PREVIEW=false) once JWT guards are active.
+   */
+  allowDashboardPreview: import.meta.env.VITE_ALLOW_DASHBOARD_PREVIEW !== 'false',
+
   contact: {
-    email: 'hello@learngrid.in', // Replace with your official support email
-    whatsappCoordinatorNumber: import.meta.env.VITE_WHATSAPP_COORDINATOR || '', // Country code + digits, no +
-    officeAddress: '', // Set when ready
+    email: 'hello@learngrid.in',
+    whatsappCoordinatorNumber: import.meta.env.VITE_WHATSAPP_COORDINATOR || '',
+    officeAddress: '',
     workingHours: 'Mon – Sat, 9:00 AM – 7:30 PM IST',
   },
 

@@ -15,6 +15,42 @@ export function buildWhatsAppUrl(rawNumber, message = '') {
 }
 
 /**
+ * Formats a clean tuition announcement message ready to paste or share into a WhatsApp tutors group.
+ */
+export function buildTuitionWhatsAppMessage(tuition) {
+  const subjects = Array.isArray(tuition?.subjects)
+    ? tuition.subjects.join(', ')
+    : tuition?.subject || '';
+  const tuitionId = tuition?._id || tuition?.id;
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const link = tuitionId && origin ? `${origin}/tuitions/${tuitionId}` : '';
+
+  const lines = [
+    `*New Tuition Opportunity!*`,
+    ``,
+    `*${tuition?.title || 'Tuition Requirement'}*`,
+    subjects ? `Subjects: ${subjects}` : null,
+    tuition?.classLevel ? `Class: ${tuition.classLevel}` : null,
+    tuition?.teachingMode ? `Mode: ${tuition.teachingMode}` : null,
+    tuition?.location ? `Location: ${tuition.location}` : null,
+    tuition?.expectedFee ? `Expected Fee: ${tuition.expectedFee}` : null,
+    ``,
+    tuition?.description ? tuition.description.trim() : null,
+    link ? `` : null,
+    link ? `Apply here: ${link}` : null,
+  ];
+
+  return lines.filter((line) => line !== null).join('\n');
+}
+
+/**
+ * Opens WhatsApp without a fixed recipient so the admin can choose their Tutors Group directly.
+ */
+export function buildWhatsAppGroupShareUrl(tuition) {
+  return `https://wa.me/?text=${encodeURIComponent(buildTuitionWhatsAppMessage(tuition))}`;
+}
+
+/**
  * Builds a Google Maps link using either an explicit configured URL or a safe search query URL.
  */
 export function buildGoogleMapsUrl(tuition) {

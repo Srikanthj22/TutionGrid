@@ -1,17 +1,24 @@
-import { apiRequest, isApiConfigured } from './api';
+import { apiRequest, getAuthToken, isApiConfigured } from './api';
 
 /**
- * Database-backed tuition service.
- * All mock/sample tuition data has been removed so your frontend connects cleanly
- * to your NestJS + MongoDB backend once `VITE_API_BASE_URL` is configured.
+ * Tuition service wired directly to TutionGrid-Backend (NestJS + MongoDB).
+ * All /tuitions endpoints require a valid TUTOR or ADMIN Bearer token.
  */
 function buildQueryString(params = {}) {
   const sp = new URLSearchParams();
-  if (params.query?.trim()) sp.set('q', params.query.trim());
+  if (params.page) sp.set('page', String(params.page));
+  if (params.limit) sp.set('limit', String(params.limit));
+  if (params.search?.trim() || params.query?.trim()) {
+    sp.set('search', (params.search || params.query).trim());
+  }
   if (params.subject && params.subject !== 'All Subjects') sp.set('subject', params.subject);
   if (params.classLevel && params.classLevel !== 'All Classes') sp.set('classLevel', params.classLevel);
   if (params.location && params.location !== 'All Locations') sp.set('location', params.location);
-  if (params.mode && params.mode !== 'All Modes') sp.set('mode', params.mode);
+  if (params.teachingMode && params.teachingMode !== 'All Modes') {
+    sp.set('teachingMode', params.teachingMode);
+  } else if (params.mode && params.mode !== 'All Modes') {
+    sp.set('teachingMode', params.mode);
+  }
   if (params.status && params.status !== 'All Status') sp.set('status', params.status);
   const str = sp.toString();
   return str ? `?${str}` : '';
@@ -24,40 +31,37 @@ export const tuitionService = {
 
   async getAll(filters = {}) {
     if (!isApiConfigured()) {
-      return { items: [], apiConnected: false, error: null };
+      return { items: [], total: 0, apiConnected: false, requiresAuth: false };
+    }
+    if (!getAuthToken()) {
+      return { items: [], total: 0, apiConnected: true, requiresAuth: true };
     }
     const qs = buildQueryString(filters);
     const data = await apiRequest(`/tuitions${qs}`);
-    const items = Array.isArray(data) ? data : data?.items || data?.data || [];
-    return { items, apiConnected: true, error: null };
+    const items = Array.isArray(data) ? data : data?.items || [];
+    return { items, total: data?.total ?? items.length, apiConnected: true, requiresAuth: false };
   },
 
   async getFeatured(limit = 4) {
     if (!isApiConfigured()) {
-      return { items: [], apiConnected: false, error: null };
+      return { items: [], apiConnected: false, requiresAuth: false };
     }
-    const data = await apiRequest(`/tuitions/featured?limit=${limit}`);
-    const items = Array.isArray(data) ? data : data?.items || data?.data || [];
-    return { items, apiConnected: true, error: null };
+    if (!getAuthToken()) {
+      return { items: [], apiConnected: true, requiresAuth: true };
+    }
+    const data = await apiRequest(`/tuitions?page=1&limit=${limit}&status=Active`);
+    const items = Array.isArray(data) ? data : data?.items || [];
+    return { items, apiConnected: true, requiresAuth: false };
   },
 
   async getById(id) {
     if (!isApiConfigured()) {
-      return { tuition: null, apiConnected: false };
+      return { tuition: null, apiConnected: false, requiresAuth: false };
+    }
+    if (!getAuthToken()) {
+      return { tuition: null, apiConnected: true, requiresAuth: true };
     }
     const data = await apiRequest(`/tuitions/${encodeURIComponent(id)}`);
-    return { tuition: data?.tuition || data?.data || data || null, apiConnected: true };
-  },
-
-  async getRelated(currentId, subject, limit = 3) {
-    if (!isApiConfigured()) return [];
-    try {
-      const qs = buildQueryString({ subject, status: 'Active' });
-      const data = await apiRequest(`/tuitions${qs}`);
-      const items = Array.isArray(data) ? data : data?.items || data?.data || [];
-      return items.filter((item) => item._id !== currentId && item.id !== currentId).slice(0, limit);
-    } catch {
-      return [];
-    }
+    return { tuition: data?.tuition || data || null, apiConnected: true, requiresAuth: false };
   },
 };
